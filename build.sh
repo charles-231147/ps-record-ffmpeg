@@ -63,7 +63,7 @@ esac
 # Only what the plugin's export command and its "pictures + command" fallback use.
 FFMPEG_FLAGS=(
   --prefix="$PREFIX"
-  --pkg-config-flags=--static
+  --pkg-config=pkg-config --pkg-config-flags=--static
   --enable-gpl --enable-libx264
   --enable-static --disable-shared
   --disable-everything --disable-autodetect --disable-network --disable-doc --disable-debug
@@ -76,7 +76,12 @@ FFMPEG_FLAGS=(
   --enable-muxer=mp4
   --enable-filter=blend,concat,format,fps,null,pad,scale,setpts,setsar,tpad,trim
 )
-(cd "$WORK/ffmpeg" && PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" ./configure "${FFMPEG_TARGET[@]}" "${FFMPEG_FLAGS[@]}" && make -j"$JOBS")
+(
+  cd "$WORK/ffmpeg"
+  PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" ./configure "${FFMPEG_TARGET[@]}" "${FFMPEG_FLAGS[@]}" \
+    || { tail -n 60 ffbuild/config.log; exit 1; }
+  make -j"$JOBS"
+)
 
 cp "$WORK/ffmpeg/$EXE" "$OUT/$EXE"
 case "$TARGET" in
